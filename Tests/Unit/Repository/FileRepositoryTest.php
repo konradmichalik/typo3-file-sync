@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3FileSync\Tests\Unit\Repository;
 
+use KonradMichalik\Ttt\Attribute\FreezeTime;
 use KonradMichalik\Typo3FileSync\Repository\FileRepository;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use TYPO3\CMS\Core\Resource\{File, ProcessedFile, ProcessedFileRepository, Stora
  * @license GPL-2.0-or-later
  */
 #[CoversClass(FileRepository::class)]
+#[FreezeTime('now')]
 final class FileRepositoryTest extends TestCase
 {
     #[Test]

@@ -17,6 +17,7 @@ use KonradMichalik\Typo3FileSync\Repository\FileRepository;
 use KonradMichalik\Typo3FileSync\Resource\Preview\{PreviewGenerator, PreviewSourceReader, PreviewStore};
 use Psr\Log\{LoggerAwareInterface, LoggerAwareTrait};
 use Throwable;
+use TYPO3\CMS\Core\Context\Context;
 
 use function array_fill_keys;
 use function array_key_exists;
@@ -26,7 +27,6 @@ use function array_values;
 use function base64_encode;
 use function count;
 use function sprintf;
-use function time;
 
 /**
  * PreviewService.
@@ -71,6 +71,7 @@ final class PreviewService implements LoggerAwareInterface
         private readonly PreviewGenerator $previewGenerator,
         private readonly PreviewSourceReader $previewSourceReader,
         private readonly PreviewStore $previewStore,
+        private readonly Context $context = new Context(),
     ) {}
 
     /**
@@ -260,7 +261,7 @@ final class PreviewService implements LoggerAwareInterface
         $marker = self::damped($requested);
         $marked = $this->previewStore->readMarker($marker['storage'], $marker['identifier']);
 
-        return null !== $marked && time() - (int) $marked < MaterializationService::DAMPING_SECONDS;
+        return null !== $marked && $this->context->getAspect('date')->getDateTime()->getTimestamp() - (int) $marked < MaterializationService::DAMPING_SECONDS;
     }
 
     /**
@@ -273,7 +274,7 @@ final class PreviewService implements LoggerAwareInterface
      */
     private function damp(array $requested): array
     {
-        $this->amend(self::damped($requested), (string) time());
+        $this->amend(self::damped($requested), (string) $this->context->getAspect('date')->getDateTime()->getTimestamp());
 
         return ['error' => 'unavailable'];
     }
