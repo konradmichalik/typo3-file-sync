@@ -18,6 +18,7 @@ use Generator;
 use InvalidArgumentException;
 use KonradMichalik\Typo3FileSync\Configuration;
 use KonradMichalik\Typo3FileSync\Resource\ResourceIdentifier;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\{File, ProcessedFileRepository, StorageRepository};
 
@@ -37,6 +38,7 @@ final readonly class FileRepository
         private ConnectionPool $connectionPool,
         private ProcessedFileRepository $processedFileRepository,
         private StorageRepository $storageRepository,
+        private readonly Context $context = new Context(),
     ) {}
 
     /**
@@ -174,7 +176,7 @@ final readonly class FileRepository
                 ),
             )
             ->set(Configuration::FIELD_IDENTIFIER, $identifier)
-            ->set(Configuration::FIELD_TSTAMP, (string) time())
+            ->set(Configuration::FIELD_TSTAMP, (string) $this->context->getAspect('date')->getDateTime()->getTimestamp())
             ->set('missing', 0, true, ParameterType::INTEGER)
             ->executeStatement();
     }
@@ -335,7 +337,7 @@ final readonly class FileRepository
                     $queryBuilder->createNamedParameter($fileUid, ParameterType::INTEGER),
                 ),
             )
-            ->set(Configuration::FIELD_FAILED, time(), true, ParameterType::INTEGER)
+            ->set(Configuration::FIELD_FAILED, $this->context->getAspect('date')->getDateTime()->getTimestamp(), true, ParameterType::INTEGER)
             ->executeStatement();
     }
 

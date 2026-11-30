@@ -18,6 +18,7 @@ use KonradMichalik\Typo3FileSync\Resource\Driver\FileSyncDriver;
 use KonradMichalik\Typo3FileSync\Resource\{FetchMode, ResourceIdentifier, StorageDriver};
 use Psr\Log\{LoggerAwareInterface, LoggerAwareTrait};
 use Throwable;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Resource\{File, ProcessedFileRepository, ResourceFactory, ResourceStorage};
 
 use function array_filter;
@@ -70,6 +71,7 @@ final class MaterializationService implements LoggerAwareInterface
         private readonly ResourceFactory $resourceFactory,
         private readonly ProcessedFileRepository $processedFileRepository,
         private readonly FileRepository $fileRepository,
+        private readonly Context $context = new Context(),
     ) {}
 
     /**
@@ -147,7 +149,7 @@ final class MaterializationService implements LoggerAwareInterface
         // placeholder this batch is here to replace is a success, and it
         // happened milliseconds ago, so reading anything a successful
         // render writes would throttle every first visit.
-        return time() - $original['failed'] < self::DAMPING_SECONDS ? 'throttled' : $processedRow;
+        return $this->context->getAspect('date')->getDateTime()->getTimestamp() - $original['failed'] < self::DAMPING_SECONDS ? 'throttled' : $processedRow;
     }
 
     /**
@@ -280,7 +282,7 @@ final class MaterializationService implements LoggerAwareInterface
             // site resolution: without TSFE nothing prefixes the leading
             // slash, and the browser would resolve "fileadmin/..." against
             // the page it is on rather than against the document root.
-            return ['url' => SitePath::absolute($publicUrl).'?v='.time()];
+            return ['url' => SitePath::absolute($publicUrl).'?v='.$this->context->getAspect('date')->getDateTime()->getTimestamp()];
         } catch (Throwable $exception) {
             $stashed?->restore();
             $this->logger?->warning(
