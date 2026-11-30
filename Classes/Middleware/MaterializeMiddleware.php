@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3FileSync\Middleware;
 
+use JsonException;
 use KonradMichalik\Typo3FileSync\Configuration;
 use KonradMichalik\Typo3FileSync\Service\{MaterializationService, MaterializeRateLimiter, PreviewService, SitePath};
 use Psr\Http\Message\{ResponseFactoryInterface, ResponseInterface, ServerRequestInterface, StreamFactoryInterface};
@@ -100,7 +101,11 @@ final readonly class MaterializeMiddleware implements MiddlewareInterface
             return $this->json(['error' => 'too many requests'], 429);
         }
 
-        $payload = json_decode((string) $request->getBody(), true);
+        try {
+            $payload = json_decode((string) $request->getBody(), true, 512, \JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $payload = null;
+        }
         $tokens = self::readTokens($payload);
         if (null === $tokens) {
             return $this->json(['error' => 'bad request'], 400);

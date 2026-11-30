@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3FileSync\Tests\Unit\Resource;
 
 use Error;
 use InvalidArgumentException;
+use KonradMichalik\Ttt\Attribute\FreezeTime;
 use KonradMichalik\Typo3FileSync\Exception\UnknownResourceException;
 use KonradMichalik\Typo3FileSync\Repository\FileRepository;
 use KonradMichalik\Typo3FileSync\Resource\{BatchRemoteResourceInterface, DeferrableResourceInterface, FetchMode, GeneratingResourceInterface, RemoteResourceCollection, RemoteResourceInterface};
@@ -38,6 +39,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * @license GPL-2.0-or-later
  */
 #[CoversClass(RemoteResourceCollection::class)]
+#[FreezeTime('now')]
 final class RemoteResourceCollectionTest extends TestCase
 {
     protected function tearDown(): void
