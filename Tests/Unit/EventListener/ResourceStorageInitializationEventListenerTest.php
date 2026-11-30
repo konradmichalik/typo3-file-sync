@@ -284,7 +284,7 @@ final class ResourceStorageInitializationEventListenerTest extends TestCase
         // or Environment::getPublicPath() (see GeneralUtility::isAllowedAbsPath()).
         $basePath = Environment::getProjectPath().'/var/tests/file-sync-listener-test/';
         if (!is_dir($basePath)) {
-            mkdir($basePath, 0777, true);
+            mkdir($basePath, 0o777, true);
         }
 
         try {
