@@ -28,8 +28,6 @@ parameters:
 		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
 
-	# Project-specific rule exceptions go below this line, each with a comment explaining why.
-
 	# Members used only by tests count as dead code.
 	shipmonkDeadCode:
 		usageExcluders:
@@ -37,6 +35,8 @@ parameters:
 				enabled: true
 				devPaths:
 					- %currentWorkingDirectory%/../../Tests
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 
 	typo3:
 		requestGetAttributeMapping:
