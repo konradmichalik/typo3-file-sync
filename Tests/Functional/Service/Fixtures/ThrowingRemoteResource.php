@@ -27,17 +27,17 @@ use TYPO3\CMS\Core\Resource\FileInterface;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later
  */
-final class ThrowingRemoteResource implements BatchRemoteResourceInterface, RemoteResourceInterface
+final readonly class ThrowingRemoteResource implements BatchRemoteResourceInterface, RemoteResourceInterface
 {
     public function __construct(mixed $configuration = null) {}
 
     public function getFile(string $fileIdentifier, string $filePath, ?FileInterface $fileObject = null): mixed
     {
-        throw new RuntimeException('ThrowingRemoteResource always fails.');
+        throw new RuntimeException('ThrowingRemoteResource always fails.', 1764950000);
     }
 
     public function prefetch(array $filePaths): void
     {
-        throw new RuntimeException('ThrowingRemoteResource always fails.');
+        throw new RuntimeException('ThrowingRemoteResource always fails.', 1764950001);
     }
 }
