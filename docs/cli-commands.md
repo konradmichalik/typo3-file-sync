@@ -1,5 +1,7 @@
 # CLI commands
 
+Back to [documentation overview](README.md).
+
 ## Fetch missing files
 
 Fetches every file of the enabled storages that has a `sys_file` record but is missing on disk, instead of waiting for a page to request it. Useful to warm up a staging or local system, to prepare a deterministic state before a test run, or to pull in one folder you are working on:

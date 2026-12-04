@@ -33,8 +33,6 @@ ddev cgl lint:composer
 ddev cgl lint:editorconfig
 ddev cgl lint:language
 ddev cgl lint:php
-ddev cgl lint:typoscript
-ddev cgl lint:yaml
 
 # Fix all CGL issues
 ddev cgl fix
@@ -53,6 +51,17 @@ ddev cgl sca
 
 # Specific static code analyzers
 ddev cgl sca:php
+
+# Composer dependency analysis
+ddev cgl analyze
+```
+
+## Run migrations
+
+```bash
+# Rector, dry run first
+ddev cgl migration:rector -- --dry-run
+ddev cgl migration
 ```
 
 ## Run tests
@@ -64,10 +73,10 @@ ddev composer test
 # Only unit tests
 ddev composer test:unit
 
-# Only functional tests (uses a real TYPO3 instance + database via typo3/testing-framework)
+# Only functional tests (typo3/testing-framework, SQLite unless typo3DatabaseDriver is set)
 ddev composer test:functional
 
-# All tests with combined code coverage (merged via phpcov into .Build/coverage/)
+# All tests with combined code coverage (pcov, merged via phpcov into .Build/coverage/)
 ddev composer test:coverage
 ```
 

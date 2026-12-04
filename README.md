@@ -4,19 +4,19 @@
 
 # TYPO3 extension `typo3_file_sync`
 
-![TYPO3](https://img.shields.io/badge/TYPO3-13.4%20%7C%2014.3-orange.svg)
+[![Latest Stable Version](https://typo3-badges.dev/badge/typo3_file_sync/version/shields.svg)](https://extensions.typo3.org/extension/typo3_file_sync)
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/typo3_file_sync/typo3/shields.svg)](https://extensions.typo3.org/extension/typo3_file_sync)
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/konradmichalik/typo3-file-sync/php?logo=php)](https://packagist.org/packages/konradmichalik/typo3-file-sync)
-[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-file-sync/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-file-sync/actions/workflows/cgl.yml)
 [![Coverage](https://coveralls.io/repos/github/konradmichalik/typo3-file-sync/badge.svg?branch=main)](https://coveralls.io/github/konradmichalik/typo3-file-sync)
+[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-file-sync/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-file-sync/actions/workflows/cgl.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-file-sync/tests.yml?label=tests&logo=github)](https://github.com/konradmichalik/typo3-file-sync/actions/workflows/tests.yml)
-[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE.md)
+[![License](https://poser.pugx.org/konradmichalik/typo3-file-sync/license)](LICENSE.md)
 
 </div>
 
 A lightweight TYPO3 extension that synchronizes missing files on demand: either by fetching them from a remote instance or by generating local placeholder images.
 
-> [!TIP]
-> Typical use case: staging systems or local development environments that get refreshed from production on a regular basis (e.g. via a database sync) without copying the full file storage. Missing files are fetched (or replaced with a placeholder) the moment they're actually requested, instead of shipping every asset on each refresh.
+Typical use case: staging systems or local development environments that get refreshed from production on a regular basis (e.g. via a database sync) without copying the full file storage. Missing files are fetched (or replaced with a placeholder) the moment they're actually requested, instead of shipping every asset on each refresh.
 
 ## ✨ Features
 
@@ -30,8 +30,8 @@ A lightweight TYPO3 extension that synchronizes missing files on demand: either 
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.3 LTS
-* PHP 8.2 to 8.6
+* TYPO3 13.4 LTS or 14.x
+* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 * PHP extension `ext-gd` (for placeholder and preview image generation; previews additionally need a GD build with WebP support)
 
 ### Composer
@@ -45,7 +45,6 @@ composer require konradmichalik/typo3-file-sync
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/typo3_file_sync/version/shields.svg)](https://extensions.typo3.org/extension/typo3_file_sync)
 [![TER downloads](https://typo3-badges.dev/badge/typo3_file_sync/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_file_sync)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_file_sync).
@@ -85,13 +84,13 @@ The array key (`1`) is the UID of the file storage. See [Configuration](docs/con
 | [Deferred image loading](docs/deferred-image-loading.md) | The experimental three-stage pipeline, preview image generation internals, known limitations, and database-sync behavior |
 | [Custom resource handlers](docs/custom-resource-handlers.md) | Implementing `RemoteResourceInterface`, the optional batch-fetch extension point and the generating-handler marker |
 
-## 💎 Credits
-
-This project is inspired by the great [filefill](https://github.com/IchHabRecht/filefill) extension. File Sync targets TYPO3 13.4 LTS and 14.0+, generates placeholder images (GD and SVG) fully locally without relying on an external service like Placehold.co, and adds CLI commands for resetting and deleting synced files.
-
 ## 🧑‍💻 Contributing
 
 Please have a look at [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## 💎 Credits
+
+This project is inspired by the great [filefill](https://github.com/IchHabRecht/filefill) extension. File Sync targets TYPO3 13.4 LTS and 14.0+, generates placeholder images (GD and SVG) fully locally without relying on an external service like Placehold.co, and adds CLI commands for resetting and deleting synced files.
 
 ## ⭐ License
 

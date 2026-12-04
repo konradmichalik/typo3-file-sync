@@ -1,5 +1,7 @@
 # Resource handlers
 
+Back to [documentation overview](README.md).
+
 File Sync ships two built-in resource handlers. Chain them in a storage's configuration (see [Configuration](configuration.md)) to try them in order; the first one that answers wins.
 
 ## Remote Instance

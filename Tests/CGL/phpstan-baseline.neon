@@ -1,7 +1,377 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Unused KonradMichalik\\Typo3FileSync\\Configuration\:\:EXT_NAME \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: ../../Classes/Configuration.php
+
+		-
 			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
 			identifier: argument.templateType
 			count: 1
 			path: ../../Classes/Resource/RemoteResourceCollectionFactory.php
+
+		-
+			message: '#^Assign by reference should not be used\.$#'
+			identifier: ergebnis.noAssignByReference
+			count: 1
+			path: ../../ext_localconf.php
+
+		-
+			message: '#^Assign by reference should not be used\.$#'
+			identifier: ergebnis.noAssignByReference
+			count: 1
+			path: ../Functional/Command/FetchCommandTest.php
+
+		-
+			message: '#^Calling sha1\(\) is forbidden, use hash\(\) with at least SHA\-256 for secure hash, or password_hash\(\) for passwords\.$#'
+			identifier: disallowed.function
+			count: 2
+			path: ../Functional/Command/FetchCommandTest.php
+
+		-
+			message: '#^Constructor of class KonradMichalik\\Typo3FileSync\\Tests\\Functional\\Command\\Fixtures\\StubRemoteResource has an unused parameter \$configuration\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: ../Functional/Command/Fixtures/StubRemoteResource.php
+
+		-
+			message: '#^Method KonradMichalik\\Typo3FileSync\\Tests\\Functional\\Command\\Fixtures\\StubRemoteResource\:\:getFile\(\) never returns resource so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../Functional/Command/Fixtures/StubRemoteResource.php
+
+		-
+			message: '''
+				#^Call to deprecated method listTableColumns\(\) of class Doctrine\\DBAL\\Schema\\AbstractSchemaManager\:
+				Use \{@see introspectTableColumns\(\)\}, \{@see introspectTableColumnsByUnquotedName\(\)\}
+				            or \{@see introspectTableColumnsByQuotedName\(\)\} instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: ../Functional/Configuration/StorageFieldTest.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 5
+			path: ../Functional/Middleware/MaterializeMiddlewareTest.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: ../Functional/Repository/FileRepositoryTest.php
+
+		-
+			message: '#^Cannot access offset ''tx_typo3_file_sync_identifier'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../Functional/Resource/Driver/FileSyncDriverTest.php
+
+		-
+			message: '#^Parameter \#1 \$fileIdentifier of method KonradMichalik\\Typo3FileSync\\Resource\\Driver\\FileSyncDriver\:\:fileExists\(\) expects non\-empty\-string, '''' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../Functional/Resource/Driver/FileSyncDriverTest.php
+
+		-
+			message: '#^Calling header\(\) is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.function
+			count: 6
+			path: ../Functional/Resource/Handler/Fixtures/Server/router.php
+
+		-
+			message: '#^Control structures using switch should not be used\.$#'
+			identifier: ergebnis.noSwitch
+			count: 1
+			path: ../Functional/Resource/Handler/Fixtures/Server/router.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 1
+			path: ../Functional/Resource/Handler/Fixtures/Server/router.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsResource\(\) with resource will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Functional/Resource/Handler/RemoteInstanceResourceTest.php
+
+		-
+			message: '#^Calling proc_open\(\) is forbidden\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../Functional/Resource/Handler/RemoteInstanceResourceTest.php
+
+		-
+			message: '#^Error suppression via "@" should not be used\.$#'
+			identifier: ergebnis.noErrorSuppression
+			count: 3
+			path: ../Functional/Resource/Handler/RemoteInstanceResourceTest.php
+
+		-
+			message: '#^Only numeric types are allowed in \+, int\|false given on the left side\.$#'
+			identifier: plus.leftNonNumeric
+			count: 1
+			path: ../Functional/Resource/Handler/RemoteInstanceResourceTest.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function stream_get_contents expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../Functional/Resource/Handler/RemoteInstanceResourceTest.php
+
+		-
+			message: '#^Calling header\(\) is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.function
+			count: 3
+			path: ../Functional/Service/Fixtures/Server/preview-router.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 1
+			path: ../Functional/Service/Fixtures/Server/preview-router.php
+
+		-
+			message: '#^Calling header\(\) is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../Functional/Service/Fixtures/Server/router.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 1
+			path: ../Functional/Service/Fixtures/Server/router.php
+
+		-
+			message: '#^Constructor of class KonradMichalik\\Typo3FileSync\\Tests\\Functional\\Service\\Fixtures\\ThrowingRemoteResource has an unused parameter \$configuration\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: ../Functional/Service/Fixtures/ThrowingRemoteResource.php
+
+		-
+			message: '#^Calling proc_open\(\) is forbidden\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Calling putenv\(\) is forbidden, might overwrite existing variables\.$#'
+			identifier: disallowed.function
+			count: 2
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''tx_typo3_file_sync_identifier'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Error suppression via "@" should not be used\.$#'
+			identifier: ergebnis.noErrorSuppression
+			count: 3
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Method KonradMichalik\\Typo3FileSync\\Tests\\Functional\\Service\\MaterializationServiceTest\:\:setUp\(\) does not invoke parent\:\:setUp\(\) before all other statements\.$#'
+			identifier: ergebnis.invokeParentHookMethod
+			count: 1
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Offset ''url'' might not exist on array\{error\: string\}\|array\{url\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Only numeric types are allowed in \+, int\|false given on the left side\.$#'
+			identifier: plus.leftNonNumeric
+			count: 1
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 5
+			path: ../Functional/Service/MaterializationServiceTest.php
+
+		-
+			message: '#^Calling proc_open\(\) is forbidden\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Calling putenv\(\) is forbidden, might overwrite existing variables\.$#'
+			identifier: disallowed.function
+			count: 2
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Error suppression via "@" should not be used\.$#'
+			identifier: ergebnis.noErrorSuppression
+			count: 3
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Method KonradMichalik\\Typo3FileSync\\Tests\\Functional\\Service\\PreviewServiceTest\:\:setUp\(\) does not invoke parent\:\:setUp\(\) before all other statements\.$#'
+			identifier: ergebnis.invokeParentHookMethod
+			count: 1
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Offset ''preview'' might not exist on array\{error\: string\}\|array\{preview\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Only numeric types are allowed in \+, int\|false given on the left side\.$#'
+			identifier: plus.leftNonNumeric
+			count: 1
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 5
+			path: ../Functional/Service/PreviewServiceTest.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 5
+			path: ../Functional/Service/SitePathTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Configuration/ContentSecurityPoliciesTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''Typo3FileSync'' and ''Typo3FileSync'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''deferredStorages'' and ''deferredStorages'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''fileSync…'' and ''fileSync…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 2
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''tx_typo3_file_sync…'' and ''tx_typo3_file_sync…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''typo3_file_sync'' and ''typo3_file_sync'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/FlexFormDataStructureParsedEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 10
+			path: ../Unit/EventListener/ResourceStorageInitializationEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_REQUEST''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/ResourceStorageInitializationEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/ResourceStorageInitializationEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''LANG''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Form/Element/ShowDeleteFilesTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''LANG''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Form/Element/ShowMissingFilesTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''LANG''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Form/Element/ShowSyncStatusTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Middleware/TagRewriterTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_REQUEST''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Resource/FetchModeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''KonradMichalik\\\\Typo3FileSync\\\\Resource\\\\RemoteResourceCollection'' and KonradMichalik\\Typo3FileSync\\Resource\\RemoteResourceCollection will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 5
+			path: ../Unit/Resource/RemoteResourceCollectionFactoryTest.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3FileSync\\Tests\\Unit\\Resource\\TestRemoteResource\:\:\$configuration is never read$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../Unit/Resource/RemoteResourceCollectionFactoryTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Resource/RemoteResourceCollectionFactoryTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Resource/RemoteResourceCollectionFactoryTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_REQUEST''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Resource/RemoteResourceCollectionTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Resource/RemoteResourceCollectionTest.php
