@@ -1,0 +1,14 @@
+includes:
+	- phpstan.neon
+
+parameters:
+	ignoreErrors:
+		# Deprecated from TYPO3 14.3 on, but the replacements do not exist in TYPO3 13, which this extension still supports.
+		-
+			identifier: staticMethod.deprecated
+			message: '#^Call to deprecated method getPublicResourceWebPath\(\) of class TYPO3\\CMS\\Core\\Utility\\PathUtility#'
+			path: ../../Classes/Middleware/DeferredImageMiddleware.php
+		-
+			identifier: staticMethod.deprecated
+			message: '#^Call to deprecated method getIndpEnv\(\) of class TYPO3\\CMS\\Core\\Utility\\GeneralUtility#'
+			path: ../../Classes/Service/SitePath.php

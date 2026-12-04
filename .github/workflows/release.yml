@@ -1,9 +1,10 @@
 name: Release
-
 on:
   push:
     tags:
       - '*'
+
+permissions: {}
 
 jobs:
   ter-publish:

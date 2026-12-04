@@ -1,5 +1,7 @@
 # Configuration
 
+Back to [documentation overview](README.md).
+
 File Sync can be configured in two ways: via the **TYPO3 backend** (per storage) or via **PHP configuration** (e.g. in `ext_localconf.php` or `additional.php`).
 
 ## Backend

@@ -22,11 +22,6 @@ indent_style = tab
 [package.json]
 indent_size = 2
 
-# ReST files
-[{*.rst,*.rst.txt}]
-indent_size = 4
-max_line_length = 80
-
 # SQL files
 [*.sql]
 indent_style = tab
@@ -48,16 +43,16 @@ indent_style = tab
 [.htaccess]
 indent_style = tab
 
+# phpstan.neon
+[*.neon]
+indent_style = tab
+
 # Markdown files
 [*.md]
 indent_style = unset
 indent_size = unset
 trim_trailing_whitespace = unset
 insert_final_newline = unset
-
-# phpstan.neon
-[*.neon]
-indent_style = tab
 
 # Ignore paths
 [/.ddev/**]
@@ -68,7 +63,8 @@ trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
 
-[/Documentation/**]
+# Seeded by the DDEV add-on, kept comparable with its version
+[/Tests/Acceptance/Fixtures/**]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

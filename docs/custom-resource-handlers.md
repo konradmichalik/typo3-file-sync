@@ -1,5 +1,7 @@
 # Custom resource handlers
 
+Back to [documentation overview](README.md).
+
 Register a custom handler in your `ext_localconf.php`:
 
 ```php
