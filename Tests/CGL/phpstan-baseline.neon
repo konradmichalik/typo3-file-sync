@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Unused KonradMichalik\\Typo3FileSync\\Configuration\:\:EXT_NAME \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: ../../Classes/Configuration.php
-
-		-
 			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
 			identifier: argument.templateType
 			count: 1
@@ -255,12 +249,6 @@ parameters:
 			identifier: ttt.directGlobalState
 			count: 2
 			path: ../Unit/Configuration/ContentSecurityPoliciesTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''Typo3FileSync'' and ''Typo3FileSync'' will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: ../Unit/ConfigurationTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''deferredStorages'' and ''deferredStorages'' will always evaluate to true\.$#'

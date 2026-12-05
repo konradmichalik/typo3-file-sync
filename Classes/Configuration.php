@@ -28,8 +28,6 @@ final class Configuration
 {
     public const EXT_KEY = 'typo3_file_sync';
 
-    public const EXT_NAME = 'Typo3FileSync';
-
     public const EXTCONF_RESOURCE_HANDLER = 'resourceHandler';
 
     public const EXTCONF_STORAGES = 'storages';

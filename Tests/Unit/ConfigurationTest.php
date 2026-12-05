@@ -35,12 +35,6 @@ final class ConfigurationTest extends TestCase
     }
 
     #[Test]
-    public function extNameIsCorrect(): void
-    {
-        self::assertSame('Typo3FileSync', Configuration::EXT_NAME);
-    }
-
-    #[Test]
     public function featureToggleNamesAreNamespaced(): void
     {
         self::assertSame('fileSync.deferredLoading', Configuration::FEATURE_DEFERRED_LOADING);
