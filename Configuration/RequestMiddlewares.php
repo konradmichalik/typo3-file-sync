@@ -21,7 +21,7 @@ return [
         ],
         'konradmichalik/typo3-file-sync/materialize' => [
             'target' => MaterializeMiddleware::class,
-            'after' => ['typo3/cms-frontend/timetracker'],
+            'after' => ['typo3/cms-core/normalized-params-attribute'],
             'before' => ['typo3/cms-frontend/site'],
         ],
     ],

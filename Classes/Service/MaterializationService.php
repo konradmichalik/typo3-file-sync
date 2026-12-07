@@ -16,6 +16,7 @@ namespace KonradMichalik\Typo3FileSync\Service;
 use KonradMichalik\Typo3FileSync\Repository\FileRepository;
 use KonradMichalik\Typo3FileSync\Resource\Driver\FileSyncDriver;
 use KonradMichalik\Typo3FileSync\Resource\{FetchMode, ResourceIdentifier, StorageDriver};
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\{LoggerAwareInterface, LoggerAwareTrait};
 use Throwable;
 use TYPO3\CMS\Core\Context\Context;
@@ -79,7 +80,7 @@ final class MaterializationService implements LoggerAwareInterface
      *
      * @return array<string, array{url: string}|array{error: string}>
      */
-    public function materialize(array $tokens): array
+    public function materialize(array $tokens, ServerRequestInterface $request): array
     {
         if (count($tokens) > self::MAX_TOKENS) {
             return [];
@@ -121,7 +122,7 @@ final class MaterializationService implements LoggerAwareInterface
         // earlier would keep handing out placeholders instead of fetching.
         $this->fetchMode->forceSynchronous();
 
-        return $results + $this->materializeAll($pending, $syncData);
+        return $results + $this->materializeAll($pending, $syncData, $request);
     }
 
     /**
@@ -158,7 +159,7 @@ final class MaterializationService implements LoggerAwareInterface
      *
      * @return array<string, array{url: string}|array{error: string}>
      */
-    private function materializeAll(array $pending, array $syncData): array
+    private function materializeAll(array $pending, array $syncData, ServerRequestInterface $request): array
     {
         $results = [];
         $files = [];
@@ -183,7 +184,7 @@ final class MaterializationService implements LoggerAwareInterface
         ));
 
         foreach ($files as $token => $file) {
-            $results[$token] = $failures[$file->getUid()] ?? $this->rebuildRendition($file, $pending[$token]);
+            $results[$token] = $failures[$file->getUid()] ?? $this->rebuildRendition($file, $pending[$token], $request);
         }
 
         return $results;
@@ -248,7 +249,7 @@ final class MaterializationService implements LoggerAwareInterface
      *
      * @return array{url: string}|array{error: string}
      */
-    private function rebuildRendition(File $file, array $processedRow): array
+    private function rebuildRendition(File $file, array $processedRow, ServerRequestInterface $request): array
     {
         $stashed = null;
 
@@ -282,7 +283,7 @@ final class MaterializationService implements LoggerAwareInterface
             // site resolution: without TSFE nothing prefixes the leading
             // slash, and the browser would resolve "fileadmin/..." against
             // the page it is on rather than against the document root.
-            return ['url' => SitePath::absolute($publicUrl).'?v='.$this->context->getAspect('date')->getDateTime()->getTimestamp()];
+            return ['url' => SitePath::absolute($publicUrl, $request).'?v='.$this->context->getAspect('date')->getDateTime()->getTimestamp()];
         } catch (Throwable $exception) {
             $stashed?->restore();
             $this->logger?->warning(

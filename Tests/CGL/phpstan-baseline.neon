@@ -47,12 +47,6 @@ parameters:
 			path: ../Functional/Configuration/StorageFieldTest.php
 
 		-
-			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
-			identifier: disallowed.variable
-			count: 5
-			path: ../Functional/Middleware/MaterializeMiddlewareTest.php
-
-		-
 			message: '#^Casting to int something that''s already int\.$#'
 			identifier: cast.useless
 			count: 1
@@ -191,12 +185,6 @@ parameters:
 			path: ../Functional/Service/MaterializationServiceTest.php
 
 		-
-			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
-			identifier: disallowed.variable
-			count: 5
-			path: ../Functional/Service/MaterializationServiceTest.php
-
-		-
 			message: '#^Calling proc_open\(\) is forbidden\.$#'
 			identifier: disallowed.function
 			count: 1
@@ -231,18 +219,6 @@ parameters:
 			identifier: plus.leftNonNumeric
 			count: 1
 			path: ../Functional/Service/PreviewServiceTest.php
-
-		-
-			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
-			identifier: disallowed.variable
-			count: 5
-			path: ../Functional/Service/PreviewServiceTest.php
-
-		-
-			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
-			identifier: disallowed.variable
-			count: 5
-			path: ../Functional/Service/SitePathTest.php
 
 		-
 			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'

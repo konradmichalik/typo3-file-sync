@@ -23,9 +23,8 @@ use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\AbstractLogger;
 use Stringable;
-use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Http\{Response, ServerRequest, Stream};
+use TYPO3\CMS\Core\Http\{Response, Stream};
 use TYPO3\CMS\Core\Resource\{ProcessedFileRepository, ResourceFactory};
 use TYPO3\CMS\Core\Resource\Processing\TaskTypeRegistry;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -78,10 +77,6 @@ final class MaterializationServiceTest extends FunctionalTestCase
         parent::setUp();
         $this->importCSVDataSet(__DIR__.'/Fixtures/materialization.csv');
 
-        // Under PHPUnit the entry script is vendor/bin/phpunit, which makes
-        // TYPO3 read the site path as "vendor/bin/". enterFrontendRequest()
-        // pins it, which is what lets a test assert the URL the browser is
-        // handed, and lets another move the whole site into a subdirectory.
         $this->enterFrontendRequest();
 
         $basePath = $this->scaffoldFileadmin();
@@ -116,7 +111,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         );
 
         $result = $this->get(MaterializationService::class)
-            ->materialize([$this->get(DeferredTokenService::class)->create(10)]);
+            ->materialize([$this->get(DeferredTokenService::class)->create(10)], self::requestAtSitePath());
 
         self::assertSame(['error' => 'unavailable'], array_values($result)[0]);
         self::assertFileExists($this->basePath.'_processed_/csm_provisional.jpg');
@@ -128,7 +123,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     {
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         // The shape matters, not just the presence of a key: this is the one
         // value the browser consumes. A site-relative "fileadmin/..." would
@@ -144,10 +139,9 @@ final class MaterializationServiceTest extends FunctionalTestCase
     #[Test]
     public function theRebuiltUrlCarriesTheSitePathOfASubdirectoryInstall(): void
     {
-        self::useSitePath('/subdir/');
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath('/subdir/'));
 
         self::assertMatchesRegularExpression(
             '#^/subdir/fileadmin/[^?\s]+\.jpg\?v=\d+$#',
@@ -163,9 +157,22 @@ final class MaterializationServiceTest extends FunctionalTestCase
     #[Test]
     public function theInjectedModuleIsPointedAtTheEndpointOfASubdirectoryInstall(): void
     {
-        self::useSitePath('/subdir/');
+        $marked = $this->markBody('<html><body><img src="/fileadmin/_processed_/csm_provisional.jpg"></body></html>', '/subdir/');
 
-        $marked = $this->markBody('<html><body><img src="/fileadmin/_processed_/csm_provisional.jpg"></body></html>');
+        self::assertStringContainsString(
+            'data-file-sync-endpoint="/subdir/tx-file-sync/materialize"',
+            $marked,
+        );
+    }
+
+    /**
+     * DeferredImageMiddleware runs ahead of the middleware that adds
+     * normalizedParams, so the request it sees never carries them.
+     */
+    #[Test]
+    public function theInjectedModuleIsPointedAtTheSubdirectoryEndpointBeforeCoreHasAddedNormalizedParams(): void
+    {
+        $marked = $this->markBody('<html><body><img src="/fileadmin/_processed_/csm_provisional.jpg"></body></html>', '/subdir/', false);
 
         self::assertStringContainsString(
             'data-file-sync-endpoint="/subdir/tx-file-sync/materialize"',
@@ -182,9 +189,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     #[Test]
     public function theInjectedModuleIsLoadedFromTheSitePathOfASubdirectoryInstall(): void
     {
-        self::useSitePath('/subdir/');
-
-        $marked = $this->markBody('<html><body><img src="/fileadmin/_processed_/csm_provisional.jpg"></body></html>');
+        $marked = $this->markBody('<html><body><img src="/fileadmin/_processed_/csm_provisional.jpg"></body></html>', '/subdir/');
 
         self::assertSame(1, preg_match('#<script type="module" src="([^"]+)"#', $marked, $matches));
         self::assertStringStartsWith('/subdir/', $matches[1]);
@@ -208,7 +213,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         self::assertSame(1, preg_match('/data-file-sync="([^"]+)"/', $marked, $matches));
 
         $token = $matches[1];
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertArrayHasKey('url', $result[$token], 'The minted token did not resolve to a rendition.');
 
@@ -231,7 +236,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     public function materializeClearsTheProvisionalMarkerOnTheOriginal(): void
     {
         $token = $this->get(DeferredTokenService::class)->create(10);
-        $this->get(MaterializationService::class)->materialize([$token]);
+        $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         $row = $this->get(ConnectionPool::class)
             ->getConnectionForTable('sys_file')
@@ -250,7 +255,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         // a placeholder for a placeholder and stop retrying that image.
         $token = $this->get(DeferredTokenService::class)->create(30);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'unavailable'], $result[$token]);
         self::assertFileExists($this->basePath.'user_upload/fallback.jpg');
@@ -272,7 +277,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         file_put_contents($this->basePath.'user_upload/broken.txt', 'bytes-that-were-already-there');
         $token = $this->get(DeferredTokenService::class)->create(20);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'unavailable'], $result[$token]);
         self::assertSame(
@@ -288,7 +293,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $targetName = $this->parkRenditionAtItsTargetName(10);
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         // Left in place, a provisional rendition is not simply overwritten.
         // Core either adopts whatever already sits at the target name
@@ -310,7 +315,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         self::resetHitLog();
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         // getForLocalProcessing() fetches when the file is absent, so a
         // delete guard read before it downloads the real original and
@@ -326,7 +331,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         self::resetHitLog();
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $this->get(MaterializationService::class)->materialize([$token]);
+        $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         // prefetch() keys its buffer by the path the driver later looks up.
         // Derive the two differently and the buffer is filled but never
@@ -341,7 +346,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $tokenService = $this->get(DeferredTokenService::class);
         $service = $this->get(MaterializationService::class);
 
-        $service->materialize([$tokenService->create(10)]);
+        $service->materialize([$tokenService->create(10)], self::requestAtSitePath());
         self::resetHitLog();
 
         // Lazy loading sends a second batch on scroll. updateIdentifier()
@@ -349,7 +354,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         // does on failure, so reading that stamp as "failed recently"
         // would leave every further rendition a placeholder for 300s.
         $retryToken = $tokenService->create(11);
-        $second = $service->materialize([$retryToken]);
+        $second = $service->materialize([$retryToken], self::requestAtSitePath());
 
         self::assertArrayHasKey('url', $second[$retryToken]);
 
@@ -366,7 +371,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $tokenService = $this->get(DeferredTokenService::class);
         $tokens = [$tokenService->create(10), $tokenService->create(11), $tokenService->create(12)];
 
-        $result = $this->get(MaterializationService::class)->materialize($tokens);
+        $result = $this->get(MaterializationService::class)->materialize($tokens, self::requestAtSitePath());
 
         // Without grouping by original, rendition two and three would each
         // delete the real file rendition one just downloaded and fetch it
@@ -403,7 +408,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
 
         $service = $this->get(MaterializationService::class);
         $service->setLogger($logger);
-        $service->materialize([$this->get(DeferredTokenService::class)->create(10)]);
+        $service->materialize([$this->get(DeferredTokenService::class)->create(10)], self::requestAtSitePath());
 
         $warnings = array_values(array_filter(
             $logger->messages,
@@ -428,7 +433,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $this->useOnlyHandler('throwing', ThrowingRemoteResource::class);
         $token = $this->get(DeferredTokenService::class)->create(10);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'unavailable'], $result[$token]);
     }
@@ -480,7 +485,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         ]);
         $token = $this->get(DeferredTokenService::class)->create(45);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'unavailable'], $result[$token]);
         self::assertFileExists($this->basePath.'user_upload/plain-storage-file.jpg');
@@ -542,7 +547,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         ]);
         $token = $this->get(DeferredTokenService::class)->create(46);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertArrayHasKey('url', $result[$token]);
         self::assertFileExists($this->basePath.'user_upload/already-synced.jpg');
@@ -551,7 +556,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     #[Test]
     public function anInvalidTokenYieldsAnErrorEntryRatherThanAnException(): void
     {
-        $result = $this->get(MaterializationService::class)->materialize(['9999.deadbeef']);
+        $result = $this->get(MaterializationService::class)->materialize(['9999.deadbeef'], self::requestAtSitePath());
 
         self::assertSame(['9999.deadbeef' => ['error' => 'invalid']], $result);
     }
@@ -566,7 +571,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     {
         $token = $this->get(DeferredTokenService::class)->create(999);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'invalid'], $result[$token]);
     }
@@ -606,7 +611,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         ]);
         $token = $this->get(DeferredTokenService::class)->create(40);
 
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertSame(['error' => 'invalid'], $result[$token]);
     }
@@ -628,7 +633,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         // uid 20's original is a text file the fixture server answers with
         // 404 and the placeholder handler refuses, so no handler delivers.
         $failingToken = $tokenService->create(20);
-        $first = $service->materialize([$failingToken]);
+        $first = $service->materialize([$failingToken], self::requestAtSitePath());
 
         // Discarding a rendition takes its sys_file_processedfile record
         // with it, so a retry never reuses the old token: the next render
@@ -638,7 +643,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $retryToken = $tokenService->create(21);
 
         self::assertSame(['error' => 'unavailable'], $first[$failingToken]);
-        self::assertSame(['error' => 'throttled'], $service->materialize([$retryToken])[$retryToken]);
+        self::assertSame(['error' => 'throttled'], $service->materialize([$retryToken], self::requestAtSitePath())[$retryToken]);
         self::assertSame(1700000000, $this->syncTimestampOf(2));
     }
 
@@ -661,7 +666,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
         self::assertSame('placeholder_image', $this->syncIdentifierOf(1));
 
         $token = $this->get(DeferredTokenService::class)->create(10);
-        $result = $this->get(MaterializationService::class)->materialize([$token]);
+        $result = $this->get(MaterializationService::class)->materialize([$token], self::requestAtSitePath());
 
         self::assertArrayHasKey('url', $result[$token], 'The placeholder this render wrote damped its own replacement.');
         self::assertSame('remote-body', file_get_contents($this->basePath.'user_upload/provisional.jpg'));
@@ -672,7 +677,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
     {
         $tokens = array_map(fn (int $i): string => $this->get(DeferredTokenService::class)->create($i), range(1, 51));
 
-        self::assertSame([], $this->get(MaterializationService::class)->materialize($tokens));
+        self::assertSame([], $this->get(MaterializationService::class)->materialize($tokens, self::requestAtSitePath()));
     }
 
     /**
@@ -754,7 +759,7 @@ final class MaterializationServiceTest extends FunctionalTestCase
      * Runs the marking middleware over a response body the way the frontend
      * would, so the token under test is the one a real page would carry.
      */
-    private function markBody(string $body): string
+    private function markBody(string $body, string $sitePath = '/', bool $normalizedParams = true): string
     {
         $stream = new Stream('php://temp', 'r+');
         $stream->write($body);
@@ -763,8 +768,10 @@ final class MaterializationServiceTest extends FunctionalTestCase
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->method('handle')->willReturn($response);
 
-        $request = (new ServerRequest('https://example.com/en/news/article-42/'))
-            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
+        $request = self::requestAtSitePath($sitePath, 'https://example.com/en/news/article-42/');
+        if (!$normalizedParams) {
+            $request = $request->withAttribute('normalizedParams', null);
+        }
 
         return (string) $this->get(DeferredImageMiddleware::class)->process($request, $handler)->getBody();
     }

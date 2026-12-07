@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3FileSync\Service;
 
-use TYPO3\CMS\Core\Utility\{GeneralUtility, PathUtility};
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+use TYPO3\CMS\Core\Utility\PathUtility;
 
 use function str_starts_with;
 use function trim;
@@ -35,13 +37,19 @@ final class SitePath
 {
     /**
      * "/" for a site at the document root, "/sub/dir/" below one. Read from
-     * the same source PathUtility::getAbsoluteWebPath() consults, so the
-     * swapped image URL, the injected module tag and the endpoint the module
-     * posts to cannot disagree about the prefix.
+     * the request's NormalizedParams, so the swapped image URL, the injected
+     * module tag and the endpoint the module posts to cannot disagree about the
+     * prefix. Core adds that attribute only after the time tracker middleware,
+     * which DeferredImageMiddleware runs ahead of, so the params are derived
+     * from the request when it is not there yet.
      */
-    public static function prefix(): string
+    public static function prefix(ServerRequestInterface $request): string
     {
-        $path = trim(GeneralUtility::getIndpEnv('TYPO3_SITE_PATH'), '/');
+        $normalizedParams = $request->getAttribute('normalizedParams');
+        if (!$normalizedParams instanceof NormalizedParams) {
+            $normalizedParams = NormalizedParams::createFromRequest($request);
+        }
+        $path = trim($normalizedParams->getSitePath(), '/');
 
         return '' === $path ? '/' : '/'.$path.'/';
     }
@@ -51,12 +59,12 @@ final class SitePath
      * scheme was produced for another host, typically a CDN base URL, and is
      * none of this extension's business.
      */
-    public static function absolute(string $url): string
+    public static function absolute(string $url, ServerRequestInterface $request): string
     {
         if (PathUtility::hasProtocolAndScheme($url) || str_starts_with($url, '/')) {
             return $url;
         }
 
-        return self::prefix().$url;
+        return self::prefix($request).$url;
     }
 }
