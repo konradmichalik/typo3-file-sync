@@ -67,7 +67,6 @@ CI runs the shared `tests-typo3` workflow on the PHP and TYPO3 versions in `.git
 - PHP CS Fixer with `konradmichalik/php-cs-fixer-preset`, config in `Tests/CGL/.php-cs-fixer.php`. The fixer generates the license header, run `ddev cgl fix:php`
 - `declare(strict_types=1);` in every PHP file
 - PHPStan level 8, config in `Tests/CGL/phpstan.neon`. Exceptions go below the marked line with a comment, the baseline is a last resort. It holds findings in existing tests and `ext_localconf.php` from the template adoption, which are follow-up work
-- `Tests/CGL/composer.json` pins `phpstan/phpstan` to `~2.3.7`: with PHPStan 2.4.0, Rector crashes on classes that declare `@phpstan-type` aliases. Lift the pin once a Rector release handles it
 - Dead code detection runs inside `sca`, usages in tests do not count (`shipmonkDeadCode.usageExcluders.tests` in `Tests/CGL/phpstan.neon`). Public API that nothing in the repository calls needs `@api`. The ttt rule `ttt.directGlobalState` flags direct changes of `$GLOBALS`, `putenv()` and singletons in tests, set global state through ttt attributes instead
 - Rector config in `Tests/CGL/rector.php`
 - `composer-dependency-analyser` checks dependencies
