@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9cd20cfe9e773320d19311a7eb5aa2eb",
+    "content-hash": "74746d2aae15fc53d925a04aba2e4150",
     "packages": [],
     "packages-dev": [
         {
@@ -1737,16 +1737,16 @@
         },
         {
             "name": "konradmichalik/phpstan-typo3-dead-code",
-            "version": "0.3.1",
+            "version": "0.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/phpstan-typo3-dead-code.git",
-                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0"
+                "reference": "34f77fc943df826e1ca3557e314b6679cc406fb3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/98e1952a212aed90f18fe722bc5d4759236146d0",
-                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0",
+                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/34f77fc943df826e1ca3557e314b6679cc406fb3",
+                "reference": "34f77fc943df826e1ca3557e314b6679cc406fb3",
                 "shasum": ""
             },
             "require": {
@@ -1801,9 +1801,10 @@
             ],
             "support": {
                 "issues": "https://github.com/konradmichalik/phpstan-typo3-dead-code/issues",
-                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.3.1"
+                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.3.2"
             },
-            "time": "2026-11-30T10:04:45+00:00"
+            "time": "2026-12-07T08:23:42+00:00",
+            "published-time": "2026-12-07T08:24:15+00:00"
         },
         {
             "name": "konradmichalik/phpstan-typo3-preset",
@@ -6402,5 +6403,5 @@
     "platform-overrides": {
         "php": "8.2"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
