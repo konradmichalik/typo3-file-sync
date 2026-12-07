@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3FileSync\Tests\Functional;
 
 use KonradMichalik\Typo3FileSync\Configuration;
 use TYPO3\CMS\Core\Core\{Environment, SystemEnvironmentBuilder};
-use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequest};
+use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use function is_resource;
@@ -42,9 +42,6 @@ trait RemoteInstanceHarness
     private static mixed $serverProcess = null;
 
     private static string $baseUrl = '';
-
-    /** @var array<string, mixed> */
-    private array $serverBackup = [];
 
     private string $basePath = '';
 
@@ -94,16 +91,15 @@ trait RemoteInstanceHarness
     }
 
     /**
-     * TYPO3 derives the site path from the entry script and the request, both
-     * of which are meaningless under PHPUnit. Pointing them at an index.php
-     * below $sitePath is what a real installation at that path looks like.
+     * A request the way core builds it for an installation at $sitePath,
+     * normalizedParams included.
      */
-    protected static function useSitePath(string $sitePath): void
+    protected static function requestAtSitePath(string $sitePath = '/', string $uri = 'https://example.com/'): ServerRequest
     {
-        $_SERVER['HTTP_HOST'] = 'example.com';
-        $_SERVER['SCRIPT_NAME'] = $sitePath.'index.php';
-        $_SERVER['REQUEST_URI'] = $sitePath;
-        GeneralUtility::flushInternalRuntimeCaches();
+        return SiteRequest::withNormalizedParams(
+            (new ServerRequest($uri, 'GET', 'php://input', [], SiteRequest::serverParams($sitePath)))
+                ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE),
+        );
     }
 
     /**
@@ -121,20 +117,12 @@ trait RemoteInstanceHarness
     protected function enterFrontendRequest(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['features'][Configuration::FEATURE_DEFERRED_LOADING] = true;
-        $request = (new ServerRequest('https://example.com/'))
-            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
-        $GLOBALS['TYPO3_REQUEST'] = $request
-            ->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
-
-        $this->serverBackup = $_SERVER;
-        self::useSitePath('/');
+        $GLOBALS['TYPO3_REQUEST'] = self::requestAtSitePath();
     }
 
     protected function leaveFrontendRequest(): void
     {
         unset($GLOBALS['TYPO3_REQUEST']);
-        $_SERVER = $this->serverBackup;
-        GeneralUtility::flushInternalRuntimeCaches();
     }
 
     /**

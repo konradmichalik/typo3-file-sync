@@ -134,7 +134,7 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
             return $response;
         }
 
-        $body = $this->markBody((string) $response->getBody(), $state['storages']);
+        $body = $this->markBody((string) $response->getBody(), $state['storages'], $request);
         if (null === $body) {
             return $response;
         }
@@ -156,7 +156,7 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
      *
      * @return string|null the rewritten body, or null when nothing was marked
      */
-    private function markBody(string $body, array $storageUids): ?string
+    private function markBody(string $body, array $storageUids, ServerRequestInterface $request): ?string
     {
         if (1 > preg_match_all(self::IMAGE_PATTERN, $body, $matches)) {
             return null;
@@ -183,7 +183,7 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
             return null;
         }
 
-        return $this->injectSnippet($rewritten);
+        return $this->injectSnippet($rewritten, $request);
     }
 
     /**
@@ -288,14 +288,14 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
             && str_starts_with(strtolower($response->getHeaderLine('Content-Type')), 'text/html');
     }
 
-    private function injectSnippet(string $body): string
+    private function injectSnippet(string $body, ServerRequestInterface $request): string
     {
         $position = strripos($body, '</body>');
         if (false === $position) {
-            return $body.$this->snippet();
+            return $body.$this->snippet($request);
         }
 
-        return substr($body, 0, $position).$this->snippet().substr($body, $position);
+        return substr($body, 0, $position).$this->snippet($request).substr($body, $position);
     }
 
     /**
@@ -310,10 +310,10 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
      * the module is served from _assets/ or from typo3conf/ext/ depending on
      * the installation, so its own depth says nothing about the site root.
      */
-    private function snippet(): string
+    private function snippet(ServerRequestInterface $request): string
     {
-        return '<script type="module" src="'.htmlspecialchars($this->assetUrl(), \ENT_QUOTES).'"'
-            .' '.self::ENDPOINT_ATTRIBUTE.'="'.htmlspecialchars(MaterializeMiddleware::endpointPath(), \ENT_QUOTES).'"'
+        return '<script type="module" src="'.htmlspecialchars($this->assetUrl($request), \ENT_QUOTES).'"'
+            .' '.self::ENDPOINT_ATTRIBUTE.'="'.htmlspecialchars(MaterializeMiddleware::endpointPath($request), \ENT_QUOTES).'"'
             .'></script>';
     }
 
@@ -327,10 +327,11 @@ final readonly class DeferredImageMiddleware implements MiddlewareInterface
      * URL derived from one source, which is the mismatch that made materialized
      * images resolve against the current page instead of the site root.
      */
-    private function assetUrl(): string
+    private function assetUrl(ServerRequestInterface $request): string
     {
         return SitePath::absolute(
             PathUtility::getPublicResourceWebPath('EXT:'.Configuration::EXT_KEY.'/Resources/Public/JavaScript/file-sync.js', false),
+            $request,
         );
     }
 

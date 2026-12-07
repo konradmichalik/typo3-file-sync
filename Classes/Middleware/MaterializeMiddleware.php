@@ -63,14 +63,14 @@ final readonly class MaterializeMiddleware implements MiddlewareInterface
      * request arrives carrying that subdirectory, so a fixed root path would
      * both miss here and be unreachable from the module.
      */
-    public static function endpointPath(): string
+    public static function endpointPath(ServerRequestInterface $request): string
     {
-        return rtrim(SitePath::prefix(), '/').self::PATH;
+        return rtrim(SitePath::prefix($request), '/').self::PATH;
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (self::endpointPath() !== $request->getUri()->getPath()) {
+        if (self::endpointPath($request) !== $request->getUri()->getPath()) {
             return $handler->handle($request);
         }
 
@@ -122,7 +122,7 @@ final readonly class MaterializeMiddleware implements MiddlewareInterface
             return $this->json($this->previewService->preview($tokens));
         }
 
-        return $this->json($this->materializationService->materialize($tokens));
+        return $this->json($this->materializationService->materialize($tokens, $request));
     }
 
     /**

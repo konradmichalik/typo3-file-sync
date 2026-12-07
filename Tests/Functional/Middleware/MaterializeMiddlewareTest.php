@@ -17,6 +17,7 @@ use KonradMichalik\Typo3FileSync\Configuration;
 use KonradMichalik\Typo3FileSync\Middleware\MaterializeMiddleware;
 use KonradMichalik\Typo3FileSync\Resource\Preview\PreviewStore;
 use KonradMichalik\Typo3FileSync\Service\{DeferredTokenService, MaterializationService};
+use KonradMichalik\Typo3FileSync\Tests\Functional\SiteRequest;
 use KonradMichalik\Typo3FileSync\Tests\StoredPreview;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use Psr\Http\Server\RequestHandlerInterface;
@@ -24,7 +25,6 @@ use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\{Response, ServerRequest, Stream};
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 use function array_fill;
@@ -67,9 +67,6 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
         'SYS' => ['caching' => ['cacheConfigurations' => ['ratelimiter' => ['backend' => Typo3DatabaseBackend::class]]]],
     ];
 
-    /** @var array<string, mixed> */
-    private array $serverBackup = [];
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -77,19 +74,12 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['features'][Configuration::FEATURE_DEFERRED_LOADING] = false;
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['features'][Configuration::FEATURE_PREVIEW_IMAGES] = false;
 
-        // Under PHPUnit the entry script is vendor/bin/phpunit, which makes
-        // TYPO3 read the site path as "vendor/bin/". Pinning it is what makes
-        // the endpoint path assertable in either installation layout.
-        $this->serverBackup = $_SERVER;
-        self::useSitePath('/');
         $this->get(CacheManager::class)->getCache('ratelimiter')->flush();
     }
 
     protected function tearDown(): void
     {
         (new PreviewStore())->remove(self::ROUTED_STORAGE, self::ROUTED_IDENTIFIER);
-        $_SERVER = $this->serverBackup;
-        GeneralUtility::flushInternalRuntimeCaches();
         parent::tearDown();
     }
 
@@ -365,13 +355,13 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
     #[Test]
     public function answersAtTheEndpointOfASubdirectoryInstall(): void
     {
-        self::useSitePath('/subdir/');
         $this->enableFeature();
+        $request = $this->buildRequest('/subdir'.self::PATH, 'POST', '{"tokens":["9999.deadbeef"]}', sitePath: '/subdir/');
 
-        self::assertSame('/subdir'.self::PATH, MaterializeMiddleware::endpointPath());
+        self::assertSame('/subdir'.self::PATH, MaterializeMiddleware::endpointPath($request));
 
         $response = $this->get(MaterializeMiddleware::class)->process(
-            $this->buildRequest('/subdir'.self::PATH, 'POST', '{"tokens":["9999.deadbeef"]}'),
+            $request,
             $this->stubHandler(),
         );
 
@@ -381,11 +371,10 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
     #[Test]
     public function passesThroughTheRootPathOnASubdirectoryInstall(): void
     {
-        self::useSitePath('/subdir/');
         $this->enableFeature();
 
         $response = $this->get(MaterializeMiddleware::class)->process(
-            $this->buildRequest(self::PATH, 'POST', '{"tokens":["9999.deadbeef"]}'),
+            $this->buildRequest(self::PATH, 'POST', '{"tokens":["9999.deadbeef"]}', sitePath: '/subdir/'),
             $this->stubHandler(),
         );
 
@@ -568,19 +557,6 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
         self::assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * TYPO3 derives the site path from the entry script and the request, both
-     * of which are meaningless under PHPUnit. Pointing them at an index.php
-     * below $sitePath is what a real installation at that path looks like.
-     */
-    private static function useSitePath(string $sitePath): void
-    {
-        $_SERVER['HTTP_HOST'] = 'example.com';
-        $_SERVER['SCRIPT_NAME'] = $sitePath.'index.php';
-        $_SERVER['REQUEST_URI'] = $sitePath;
-        GeneralUtility::flushInternalRuntimeCaches();
-    }
-
     private function enableFeature(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['features'][Configuration::FEATURE_DEFERRED_LOADING] = true;
@@ -598,13 +574,14 @@ final class MaterializeMiddlewareTest extends FunctionalTestCase
      *
      * @param array<string, string> $headers
      */
-    private function buildRequest(string $path, string $method, string $body = '', array $headers = ['Content-Type' => 'application/json'], string $remoteAddress = '127.0.0.1'): ServerRequest
+    private function buildRequest(string $path, string $method, string $body = '', array $headers = ['Content-Type' => 'application/json'], string $remoteAddress = '127.0.0.1', string $sitePath = '/'): ServerRequest
     {
         $stream = new Stream('php://temp', 'r+');
         $stream->write($body);
 
-        $request = (new ServerRequest('https://example.com'.$path, $method, $stream, [], ['REMOTE_ADDR' => $remoteAddress, 'HTTP_HOST' => 'example.com']))
+        $request = (new ServerRequest('https://example.com'.$path, $method, $stream, [], SiteRequest::serverParams($sitePath, ['REMOTE_ADDR' => $remoteAddress])))
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
+        $request = SiteRequest::withNormalizedParams($request);
         foreach ($headers as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
