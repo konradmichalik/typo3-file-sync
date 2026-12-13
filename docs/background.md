@@ -4,26 +4,6 @@ Back to [documentation overview](README.md).
 
 Enabled per storage, deferred loading renders a placeholder immediately and swaps in the real file once the page has loaded, skipping every network-bound resource handler on the initial render.
 
-## Enabling it
-
-Enable it by hand in `config/system/additional.php` (or `settings.php`), since the Install Tool only surfaces core feature toggles:
-
-```php
-$GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['fileSync.deferredLoading'] = true;
-$GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['fileSync.previewImages'] = true; // optional, requires deferredLoading
-```
-
-A per-storage checkbox, **Defer remote fetching in the frontend (experimental)** (`tx_typo3_file_sync_deferred`), then needs to be set on the **File Storage** record; it only appears in TCA once the toggle above is on. The toggle and either the checkbox or a UID in `deferredStorages` are required, not both: a storage provisioned entirely through PHP (see [Configuration](configuration.md)) can set this without the checkbox, and `deferredStorages` survives a database sync where the checkbox would not:
-
-```php
-$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['typo3_file_sync']['deferredStorages'][] = 1;
-```
-
-A storage with deferred loading enabled needs a non-deferrable fallback handler, such as the placeholder image generator, configured alongside the remote one. Without it the render has nothing left to answer with and produces no file at all rather than a placeholder.
-
-> [!WARNING]
-> This feature is experimental. The JSON contract of the materialize endpoint and the `data-file-sync` attribute name may change without a major release.
-
 ## How it works
 
 A placeholder for an image on a storage with deferred loading enabled renders immediately, skipping every network-bound resource handler. The browser fetches the real file once the page has loaded, and a small script swaps it in with a crossfade.
@@ -76,14 +56,3 @@ An image that stays blurred is a failure rather than a slow success: the preview
 - The materialize endpoint is public and unauthenticated, so it is rate limited to 60 requests per minute per client address and 600 per minute for the site as a whole, answering `429` beyond either. A page view costs at most two requests, one per stage. The per-address figure assumes the address is trustworthy: with `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyHeaderMultiValue']` set to `first` and `reverseProxyIP` matching your proxy, TYPO3 reads the client address from the first `X-Forwarded-For` entry, which the client writes. The site-wide limit is what still holds there.
 - An image whose markup states no `width` and `height` gets no preview and keeps the grey placeholder until the original arrives. A preview is 32 pixels on its longest edge, so a tag laid out from whatever its `src` turns out to be would collapse and grow back again: two layout shifts where the placeholder alone costs none. TYPO3's own image rendering (`f:image`, `f:media`, the `IMAGE` cObj) always writes both attributes, so this concerns hand-written markup only.
 - A rendition whose `sys_file_processedfile` row records no dimensions, and whose original has no sibling rendition that does, has nothing to build a preview from and keeps the grey placeholder. A row whose `identifier` is still empty behaves the same way, and so does a picture whose only recorded rendition is the one being waited for. Nothing is ever stored in either case, so the image is marked again on every response and costs one preview request per page view for as long as that stays true. This is a steady state, not a failure.
-
-## After a database sync
-
-After a database sync from production, `tx_typo3_file_sync_identifier` is empty again while the provisional files still sit on disk. They then count as real and are never replaced. This is the existing behaviour for placeholders, and the remedy belongs in the sync routine:
-
-```bash
-vendor/bin/typo3 file-sync:delete --identifier=placeholder_image
-vendor/bin/typo3 file-sync:reset
-```
-
-A sync also replaces `sys_file_processedfile`, so previews stored under the replaced renditions' identifiers are orphaned. Nothing prunes them, and nothing reads them either. Deleting `var/file-sync/previews/` belongs in the same routine if the directory matters to you.

@@ -1,8 +1,10 @@
-# CLI commands
+# Reference
 
 Back to [documentation overview](README.md).
 
-## Fetch missing files
+## Console commands
+
+### Fetch missing files
 
 Fetches every file of the enabled storages that has a `sys_file` record but is missing on disk, instead of waiting for a page to request it. Useful to warm up a staging or local system, to prepare a deterministic state before a test run, or to pull in one folder you are working on:
 
@@ -29,9 +31,9 @@ An interrupted run can simply be started again: files already on disk are skippe
 Processed files are not fetched. They are still rendered on demand.
 
 > [!NOTE]
-> The command downloads files from the remote instance back to back. Lower the load with the `concurrency` option of the [Remote Instance handler](resource-handlers.md#concurrency) and with `--pause`.
+> The command downloads files from the remote instance back to back. Lower the load with the `concurrency` option of the [Remote Instance handler](configuration.md#concurrency) and with `--pause`.
 
-## Reset missing-file flags
+### Reset missing-file flags
 
 Resets the `missing` flag on `sys_file` records for all enabled storages or a specific one:
 
@@ -40,7 +42,7 @@ vendor/bin/typo3 file-sync:reset
 vendor/bin/typo3 file-sync:reset --storage=1
 ```
 
-## Delete synced files
+### Delete synced files
 
 Removes files previously fetched by File Sync, optionally filtered by handler or storage:
 
