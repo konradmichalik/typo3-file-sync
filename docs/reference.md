@@ -1,50 +1,77 @@
 # Reference
 
-Back to [documentation overview](README.md).
+The console commands of File Sync, called through `vendor/bin/typo3`.
 
 ## Console commands
 
-### Fetch missing files
+| Command | Purpose |
+| --- | --- |
+| [`file-sync:fetch`](#file-syncfetch) | Fetch missing files in bulk |
+| [`file-sync:reset`](#file-syncreset) | Reset the missing-file flags |
+| [`file-sync:delete`](#file-syncdelete) | Delete files fetched by File Sync |
 
-Fetches every file of the enabled storages that has a `sys_file` record but is missing on disk, instead of waiting for a page to request it. Useful to warm up a staging or local system, to prepare a deterministic state before a test run, or to pull in one folder you are working on:
+### `file-sync:fetch`
+
+Fetches every file of the enabled storages that has a `sys_file` record but is missing on disk, instead of waiting for a page to request it. Use it to warm up a staging or local system, to prepare a deterministic state before a test run, or to pull in one folder you are working on.
+
+```bash
+vendor/bin/typo3 file-sync:fetch [--storage=<uid>] [--path=<prefix>] [--identifier=<handler>]... [--limit=<count>] [--pause=<ms>] [--dry-run]
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--storage`, `-s` | all enabled storages | Only this storage |
+| `--path`, `-p` | `/` | Only files whose identifier starts with this string. Add a trailing slash to match a folder: `/user_upload` also matches `/user_upload_old/` |
+| `--identifier`, `-i` | every handler except placeholder handlers | Only these resource handlers, can be repeated |
+| `--limit`, `-l` | `0`, no limit | Fetch at most this many files |
+| `--pause` | `0` | Milliseconds to wait between two batches of 50 files |
+| `--dry-run` | | Report the number and size of the missing files without fetching them |
 
 ```bash
 vendor/bin/typo3 file-sync:fetch --dry-run
 vendor/bin/typo3 file-sync:fetch
-vendor/bin/typo3 file-sync:fetch --storage=1 --path=/user_upload/project/
+vendor/bin/typo3 file-sync:fetch --storage=1 --path=/user_upload/courses/
 vendor/bin/typo3 file-sync:fetch --limit=500 --pause=1000
 ```
 
-| Option | Effect |
-| --- | --- |
-| `--storage`, `-s` | Only this storage |
-| `--path`, `-p` | Only files whose identifier starts with this string. Add a trailing slash to match a folder: `/user_upload` also matches `/user_upload_old/` |
-| `--identifier`, `-i` | Only these resource handlers, can be repeated |
-| `--limit`, `-l` | Fetch at most this many files |
-| `--pause` | Milliseconds to wait between two batches of 50 files |
-| `--dry-run` | Report the number and size of the missing files without fetching them |
-
-Without `--identifier`, placeholder handlers are skipped, so a file the remote cannot deliver is reported as unavailable instead of being replaced by a placeholder. Pass `--identifier=placeholder_image` to generate placeholders on purpose. Run with `-v` to list every unavailable or failed file. The command exits with a non-zero code when a file failed with an error. Unavailable files do not count as errors.
-
-An interrupted run can simply be started again: files already on disk are skipped. `--limit` is not a paging mechanism, though. Files the remote cannot deliver stay missing and are counted again by the next run, so repeated runs with the same limit can get stuck on them. Use `--path` to split a large storage instead.
-
-Processed files are not fetched. They are still rendered on demand.
+- **Placeholders:** without `--identifier`, a file the remote cannot deliver is reported as unavailable instead of being replaced by a placeholder. Pass `--identifier=placeholder_image` to generate placeholders on purpose.
+- **Exit code:** non-zero when a file failed with an error. Unavailable files do not count as errors. Run with `-v` to list every unavailable or failed file.
+- **Interrupted runs:** start it again, files already on disk are skipped.
+- **`--limit` is not paging:** files the remote cannot deliver stay missing and are counted again by the next run, so repeated runs with the same limit can get stuck on them. Use `--path` to split a large storage instead.
+- **Processed files** are not fetched. They are still rendered on demand.
 
 > [!NOTE]
-> The command downloads files from the remote instance back to back. Lower the load with the `concurrency` option of the [Remote Instance handler](configuration.md#concurrency) and with `--pause`.
+> The command downloads files from the remote instance back to back. Lower the load with the [`concurrency`](configuration.md#concurrency) option of the Remote Instance handler and with `--pause`.
 
-### Reset missing-file flags
+### `file-sync:reset`
 
-Resets the `missing` flag on `sys_file` records for all enabled storages or a specific one:
+Resets the `missing` flag on `sys_file` records of all enabled storages or of one storage.
 
 ```bash
-vendor/bin/typo3 file-sync:reset
+vendor/bin/typo3 file-sync:reset [--storage=<uid>]
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--storage`, `-s` | all enabled storages | Only this storage |
+
+```bash
 vendor/bin/typo3 file-sync:reset --storage=1
 ```
 
-### Delete synced files
+### `file-sync:delete`
 
-Removes files previously fetched by File Sync, optionally filtered by handler or storage:
+Removes files previously fetched by File Sync, filtered by handler or storage. Either `--identifier` or `--all` is required; without both the command stops with an error.
+
+```bash
+vendor/bin/typo3 file-sync:delete (--identifier=<handler>... | --all) [--storage=<uid>]
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--identifier`, `-i` | | Only files fetched by these resource handlers, can be repeated |
+| `--all`, `-a` | | Files fetched by any handler |
+| `--storage`, `-s` | all enabled storages | Only this storage |
 
 ```bash
 vendor/bin/typo3 file-sync:delete --all

@@ -1,46 +1,55 @@
-# Custom resource handlers
+# Extending
 
-Back to [documentation overview](README.md).
+Custom resource handlers add another source for missing files, next to the built-in [`remote_instance` and `placeholder_image`](configuration.md#resource-handlers).
 
-Register a custom handler in your `ext_localconf.php`:
+## Add a custom resource handler
 
-```php
-$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['typo3_file_sync']['resourceHandler']['my_handler'] = [
-    'title' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:my_handler',
-    'config' => [
-        'label' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:my_handler.config',
-        'config' => [
-            'type' => 'input',
-        ],
-    ],
-    'handler' => \Vendor\MyExtension\Resource\Handler\MyHandler::class,
-];
-```
+1. Implement `RemoteResourceInterface`:
 
-The handler class must implement `RemoteResourceInterface`:
+    ```php
+    namespace Acme\CourseAssets\Resource\Handler;
 
-```php
-use KonradMichalik\Typo3FileSync\Resource\RemoteResourceInterface;
-use TYPO3\CMS\Core\Resource\FileInterface;
+    use KonradMichalik\Typo3FileSync\Resource\RemoteResourceInterface;
+    use TYPO3\CMS\Core\Resource\FileInterface;
 
-class MyHandler implements RemoteResourceInterface
-{
-    public function __construct(array|string|null $configuration) {}
-
-    public function getFile(string $fileIdentifier, string $filePath, ?FileInterface $fileObject = null): mixed
+    final class AssetArchiveResource implements RemoteResourceInterface
     {
-        // Return the file content as a string or stream resource,
-        // or false if this handler cannot provide the file
+        public function __construct(array|string|null $configuration) {}
+
+        public function getFile(string $fileIdentifier, string $filePath, ?FileInterface $fileObject = null): mixed
+        {
+            // Return the file content as a string or stream resource,
+            // or false if this handler cannot provide the file
+        }
     }
-}
-```
+    ```
+
+1. Register it in your `ext_localconf.php`:
+
+    ```php
+    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['typo3_file_sync']['resourceHandler']['asset_archive'] = [
+        'title' => 'LLL:EXT:course_assets/Resources/Private/Language/locallang.xlf:asset_archive',
+        'config' => [
+            'label' => 'LLL:EXT:course_assets/Resources/Private/Language/locallang.xlf:asset_archive.config',
+            'config' => [
+                'type' => 'input',
+            ],
+        ],
+        'handler' => \Acme\CourseAssets\Resource\Handler\AssetArchiveResource::class,
+    ];
+    ```
+
+The handler can now be chained under the identifier `asset_archive` in [`storages`](configuration.md#storages). Implementing `DeferrableResourceInterface` outside this extension is not supported.
+
+## Prefetch several files at once
 
 A handler that can fetch several files at once may additionally implement `BatchRemoteResourceInterface`, so File Sync prefetches them concurrently ahead of the serial calls FAL makes one file at a time:
 
 ```php
 use KonradMichalik\Typo3FileSync\Resource\BatchRemoteResourceInterface;
+use KonradMichalik\Typo3FileSync\Resource\RemoteResourceInterface;
 
-class MyHandler implements RemoteResourceInterface, BatchRemoteResourceInterface
+final class AssetArchiveResource implements RemoteResourceInterface, BatchRemoteResourceInterface
 {
     /**
      * @param list<string> $filePaths
@@ -52,4 +61,6 @@ class MyHandler implements RemoteResourceInterface, BatchRemoteResourceInterface
 }
 ```
 
-A handler that generates a stand-in instead of delivering the real file should implement the marker interface `GeneratingResourceInterface`, like the built-in Placeholder Image handler. [`file-sync:fetch`](reference.md#fetch-missing-files) skips such handlers unless they are named with `--identifier`.
+## Mark a handler that generates stand-ins
+
+A handler that generates a stand-in instead of delivering the real file implements the marker interface `KonradMichalik\Typo3FileSync\Resource\GeneratingResourceInterface`, like the built-in Placeholder Image handler. [`file-sync:fetch`](reference.md#file-syncfetch) skips such handlers unless they are named with `--identifier`.
