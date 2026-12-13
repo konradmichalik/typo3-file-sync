@@ -100,16 +100,13 @@ ddev 13 composer install
 ddev all typo3 database:updateschema
 ```
 
-## Workflow
-
-1. Fork the repository and create a feature branch from `main`.
-2. Make your changes and ensure all linters and tests pass.
-3. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add S3 resource handler`, `fix: handle missing file metadata`).
-
 ## Submit a pull request
 
-After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+1. Fork the repository and create a feature branch from `main`.
+1. Make your changes and ensure all linters and tests pass.
+1. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add S3 resource handler`, `fix: handle missing file metadata`).
+1. **Open a pull request** and describe your changes. Ideally, it references an issue that explains the problem you are addressing.
 
-All mentioned code quality tools will run automatically on every pull request. For more details, see the relevant [workflows][1].
+When behaviour changes, update the affected documentation in the same pull request. The pages under [`docs/`](docs/README.md) follow the chapters Usage, Configuration, Reference, Extending and Background.
 
-[1]: .github/workflows
+All mentioned code quality tools run automatically on every pull request, see the [workflows](.github/workflows).

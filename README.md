@@ -20,19 +20,19 @@ Typical use case: staging systems or local development environments that get ref
 
 ## ✨ Features
 
-- [**Remote instance fetching**](docs/configuration.md#resource-handlers): pull missing files from a remote TYPO3 instance on demand
-- [**Placeholder image generation**](docs/configuration.md#resource-handlers): generate local placeholder images (GD and SVG) when no remote instance is configured or reachable
+- [**Remote instance fetching**](docs/configuration.md#remote_instance): pull missing files from a remote TYPO3 instance on demand
+- [**Placeholder image generation**](docs/configuration.md#placeholder_image): generate local placeholder images (GD and SVG) when no remote instance is configured or reachable
 - [**CLI commands**](docs/reference.md#console-commands): fetch missing files in bulk, reset missing-file flags or delete previously synced files
-- [**Deferred image loading**](docs/background.md) *(experimental)*: render a placeholder immediately and swap in the real file after page load, with an optional blurred preview stage
+- [**Deferred image loading**](docs/usage.md#enable-deferred-image-loading) *(experimental)*: render a placeholder immediately and swap in the real file after page load, with an optional blurred preview stage
 - [**Custom resource handlers**](docs/extending.md): implement your own remote source
 
 ## 🔥 Installation
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.x
-* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
-* PHP extension `ext-gd` (for placeholder and preview image generation; previews additionally need a GD build with WebP support)
+- TYPO3 13.4 LTS or 14.x
+- PHP 8.2, 8.3, 8.4, 8.5, or 8.6
+- PHP extension `ext-gd` (for placeholder and preview image generation; previews additionally need a GD build with WebP support)
 
 ### Composer
 
@@ -72,17 +72,17 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['typo3_file_sync']['storages'][1] = [
 ];
 ```
 
-The array key (`1`) is the UID of the file storage. See [Configuration](docs/configuration.md) for the backend UI alternative, chaining handlers, and the full option set.
+The array key (`1`) is the UID of the file storage. See [Configuration](docs/configuration.md#storages) for chaining handlers and the full option set, and [Usage](docs/usage.md#enable-file-sync-for-a-storage) for the backend alternative.
 
 ## 📚 Documentation
 
-| Page | What's inside |
+| Chapter | What's inside |
 | --- | --- |
-| [Configuration](docs/configuration.md) | Backend UI setup, the full PHP option set, and chaining handlers |
-| [Resource handlers](docs/configuration.md#resource-handlers) | The built-in Remote Instance and Placeholder Image handlers, Basic Auth, timeouts, and concurrency |
-| [CLI commands](docs/reference.md#console-commands) | Fetching missing files in bulk, resetting missing-file flags and deleting synced files |
-| [Deferred image loading](docs/background.md) | The experimental three-stage pipeline, preview image generation internals, known limitations, and database-sync behavior |
-| [Custom resource handlers](docs/extending.md) | Implementing `RemoteResourceInterface`, the optional batch-fetch extension point and the generating-handler marker |
+| [Usage](docs/usage.md) | Enabling File Sync for a storage, enabling deferred image loading, cleaning up after a database sync |
+| [Configuration](docs/configuration.md) | `storages`, `deferredStorages`, the two feature toggles, and the options of the Remote Instance and Placeholder Image handlers |
+| [Reference](docs/reference.md) | The console commands `file-sync:fetch`, `file-sync:reset` and `file-sync:delete` |
+| [Extending](docs/extending.md) | Custom resource handlers, batch prefetching and the generating-handler marker |
+| [Background](docs/background.md) | How deferred image loading and preview images work, and their known limitations |
 
 ## 🧑‍💻 Contributing
 
