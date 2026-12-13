@@ -52,7 +52,7 @@ A responsive `srcset` is the one exception: since its candidates typically share
 
 ### Inlined previews
 
-Where a preview is already stored and the tag states its own size, it is inlined as a `data:` URI instead of being requested: into `src` for a plain `<img>`, or as the sole candidate of `srcset` where one is present, since `srcset`, once there, is all the browser ever reads. TYPO3's default frontend content security policy permits `data:` in `img-src`, so only a hand-written policy dropping `data:` blocks it. This is a different question from the `script-src` one above, which is about the injected module not running in the first place.
+Where a preview is already stored and the tag states its own size, it is inlined as a `data:` URI instead of being requested: into `src` for a plain `<img>`, or as the sole candidate of `srcset` where one is present, since `srcset`, once there, is all the browser ever reads. TYPO3's default frontend content security policy permits `data:` in `img-src`, so only a hand-written policy dropping `data:` blocks it.
 
 ### Where previews are stored
 
@@ -64,7 +64,7 @@ A sync does replace `sys_file_processedfile`, and previews are keyed by the proc
 
 An image that stays blurred is a failure rather than a slow success: the preview arrived and the original never did. The module writes a warning to the browser console when the materialize endpoint answers with an error status, so that case is visible. The commoner one is not: a `200` carrying `unavailable` for a single image is indistinguishable from a working response and is logged nowhere.
 
-A report about one blurred image among many therefore has to start with `var/log/typo3_file_sync.log`. Either way the tag stops shimmering and gains `data-file-sync-failed` once the last stage has run, so a visitor sees a static image rather than one that keeps animating toward a result that already failed.
+A report about one blurred image among many therefore has to start with the TYPO3 log in `var/log/` (by default `typo3_<hash>.log`). Either way the tag stops shimmering and gains `data-file-sync-failed` once the last stage has run, so a visitor sees a static image rather than one that keeps animating toward a result that already failed.
 
 ## Known limitations
 
@@ -72,7 +72,7 @@ A report about one blurred image among many therefore has to start with `var/log
 - **No preview inside `<picture>`.** A `<picture>`'s own `<img>` and every `<source>` inside it take no part in the preview stage. The browser renders whichever source matches or, failing all of them, the img, never more than one, so a preview built for a crop the visitor might never see would be wasted.
 - **50 images per page view.** At most 50 images are materialized per page view, in document order with the visible ones first. There is no second pass on scroll, so anything past that limit stays a placeholder until the page is reloaded.
 - **A fallback handler is required.** A storage with deferred loading enabled needs a non-deferrable fallback handler, such as the placeholder image generator, configured alongside the remote one. Without it the render has nothing left to answer with and produces no file at all rather than a placeholder.
-- **`script-src 'self'` for the whole frontend.** Enabling `fileSync.deferredLoading` widens `script-src` to `'self'` for the whole frontend, not only for the swap module's own URL, since a CSP source expression cannot be scoped to a path without a host. Any other same-origin script becomes loadable under `script-src` as a side effect, on any site that otherwise relies on the nonce proxy to keep it to nonce-tagged scripts only.
+- **`script-src 'self'` for the whole frontend.** Enabling `fileSync.deferredLoading` widens `script-src` to `'self'` for the whole frontend, not only for the swap module's own URL, see [Content security policy](#content-security-policy). Any other same-origin script becomes loadable under `script-src` as a side effect, on any site that otherwise relies on the nonce proxy to keep it to nonce-tagged scripts only.
 - **Caches that strip query strings.** A provisional `<img>`'s `src` carries a query suffix, so a browser that already cached the placeholder does not go on serving it once the real file has replaced it on disk under the same path, which TYPO3's own default `.htaccess` caches for a month. A CDN or reverse proxy that strips or normalizes query strings on static assets defeats this, so materialized images stay stuck at whatever it last cached until that layer's own cache expires.
 - **Rate limit of the materialize endpoint.** The endpoint is public and unauthenticated, so it is rate limited to 60 requests per minute per client address and 600 per minute for the site as a whole, answering `429` beyond either. A page view costs at most two requests, one per stage.
 - **The per-address limit trusts the address.** With `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyHeaderMultiValue']` set to `first` and `reverseProxyIP` matching your proxy, TYPO3 reads the client address from the first `X-Forwarded-For` entry, which the client writes. The site-wide limit is what still holds there.

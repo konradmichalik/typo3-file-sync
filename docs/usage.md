@@ -5,13 +5,13 @@ Tasks for turning File Sync on for a storage and keeping it working after a data
 ## Enable File Sync for a storage
 
 1. Open the **List** module and edit the **File Storage** record.
-1. Enable **File Sync** and add the resource handlers under **Resources**.
+1. On the **File Sync** tab, check **Enable** and add the resource handlers under **Resources**.
 
 Missing files of that storage are now fetched or replaced the moment they are requested. The **File Sync** fields appear only on storages with the `Local` driver. To configure a storage in PHP instead, see [`storages`](configuration.md#storages).
 
 ## Enable deferred image loading
 
-1. Turn on the feature toggle by hand in `config/system/additional.php` or `settings.php`, since the Install Tool only surfaces core feature toggles:
+1. Turn on the feature toggles by hand in `config/system/additional.php` or `settings.php`, since the Install Tool only surfaces core feature toggles:
 
     ```php
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['fileSync.deferredLoading'] = true;
@@ -40,6 +40,3 @@ After a database sync from production, `tx_typo3_file_sync_identifier` is empty 
 1. Delete `var/file-sync/previews/` if the directory matters to you. The sync replaced `sys_file_processedfile`, so previews stored under the replaced renditions' identifiers are orphaned. Nothing prunes them, and nothing reads them either.
 
 The next request for each of these files goes through the configured handlers again.
-
-> [!NOTE]
-> The sync also resets the **Defer remote fetching in the frontend (experimental)** checkbox to off, because production does not carry it. List the storage in [`deferredStorages`](configuration.md#deferredstorages) to keep deferred loading on.

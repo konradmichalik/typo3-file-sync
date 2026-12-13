@@ -51,6 +51,8 @@ use KonradMichalik\Typo3FileSync\Resource\RemoteResourceInterface;
 
 final class AssetArchiveResource implements RemoteResourceInterface, BatchRemoteResourceInterface
 {
+    // __construct() and getFile() as above
+
     /**
      * @param list<string> $filePaths
      */

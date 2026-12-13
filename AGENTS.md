@@ -19,7 +19,7 @@ TYPO3 extension (`typo3_file_sync`) that synchronizes missing files on demand, e
 - `Resources/` templates, language files, JavaScript and assets
 - `Tests/Unit/` and `Tests/Functional/` PHPUnit tests, mirror `Classes/`
 - `Tests/CGL/` separate Composer project with code style, static analysis and migration tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
-- `docs/` user documentation, one file per chapter: `usage.md`, `configuration.md`, `reference.md` (console commands), `extending.md`, `background.md`, indexed by `docs/README.md`
+- `docs/` user documentation, indexed by `docs/README.md`
 - `.ddev/` DDEV setup, including a fake remote server and commands to install TYPO3 13 and 14 test instances. Files listed in the add-on manifest are never edited by hand, `config.yaml` and the fake remote server are the project's own
 
 ## Development commands

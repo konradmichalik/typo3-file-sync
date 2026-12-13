@@ -65,6 +65,8 @@ File Sync ships two built-in resource handlers. Chain them in [`storages`](#stor
 
 Fetches missing files from a remote TYPO3 instance via HTTP(S). The file path is appended to the base URL and requested with a `GET`; any non-`200` response is treated as "not available", so the next handler in the chain can take over.
 
+The array form, and with it `connect_timeout`, `timeout` and `concurrency`, is only available in PHP [`storages`](#storages). The backend field takes the URL string only, and a storage enabled on its record ignores its `storages` entry.
+
 ```php
 'identifier' => 'remote_instance',
 'configuration' => [
@@ -124,7 +126,7 @@ When several files are needed at once (deferred image loading, [`file-sync:fetch
 
 ### `placeholder_image`
 
-Generates local placeholder images that show the original file dimensions as a text overlay (e.g. `1920 x 1080`). Supports the GD-based formats `jpg`, `png`, `gif`, `webp`, `avif`, and `svg`.
+Generates local placeholder images that show the original file dimensions as a text overlay (e.g. `1920 x 1080`). Supports `jpg`/`jpeg`, `png`, `gif`, `webp` and `avif` through GD, where `avif` falls back to PNG without GD AVIF support, plus `svg`.
 
 ```php
 'identifier' => 'placeholder_image',

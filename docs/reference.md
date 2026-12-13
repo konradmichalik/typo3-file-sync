@@ -41,7 +41,7 @@ vendor/bin/typo3 file-sync:fetch --limit=500 --pause=1000
 - **Processed files** are not fetched. They are still rendered on demand.
 
 > [!NOTE]
-> The command downloads files from the remote instance back to back. Lower the load with the [`concurrency`](configuration.md#concurrency) option of the Remote Instance handler and with `--pause`.
+> The command downloads files from the remote instance without pausing, each batch of 50 in parallel. Lower the load with the [`concurrency`](configuration.md#concurrency) option of the Remote Instance handler and with `--pause`.
 
 ### `file-sync:reset`
 
@@ -61,7 +61,7 @@ vendor/bin/typo3 file-sync:reset --storage=1
 
 ### `file-sync:delete`
 
-Removes files previously fetched by File Sync, filtered by handler or storage. Either `--identifier` or `--all` is required; without both the command stops with an error.
+Removes files previously fetched by File Sync, filtered by handler or storage. One of `--identifier` or `--all` is required; with neither, the command stops with an error. `--all` overrides `--identifier`.
 
 ```bash
 vendor/bin/typo3 file-sync:delete (--identifier=<handler>... | --all) [--storage=<uid>]

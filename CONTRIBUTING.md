@@ -107,6 +107,6 @@ ddev all typo3 database:updateschema
 1. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add S3 resource handler`, `fix: handle missing file metadata`).
 1. **Open a pull request** and describe your changes. Ideally, it references an issue that explains the problem you are addressing.
 
-When behaviour changes, update the affected documentation in the same pull request. The pages under [`docs/`](docs/README.md) follow the chapters Usage, Configuration, Reference, Extending and Background.
+When behaviour changes, update the affected [documentation](docs/README.md) in the same pull request.
 
 All mentioned code quality tools run automatically on every pull request, see the [workflows](.github/workflows).
