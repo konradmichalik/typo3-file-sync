@@ -42,7 +42,7 @@ It still requires [`fileSync.deferredLoading`](#filesyncdeferredloading) and a n
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['fileSync.deferredLoading'] = true;
 ```
 
-Set it by hand in `config/system/additional.php` or `settings.php`, since the Install Tool only surfaces core feature toggles. It also extends the frontend `script-src` with `'self'`, see [Known limitations](background.md#known-limitations).
+Set it by hand in `config/system/additional.php`, since the Install Tool only surfaces core feature toggles. It also extends the frontend `script-src` with `'self'`, see [Known limitations](background.md#known-limitations).
 
 ## `fileSync.previewImages`
 

@@ -11,7 +11,7 @@ Missing files of that storage are now fetched or replaced the moment they are re
 
 ## Enable deferred image loading
 
-1. Turn on the feature toggles by hand in `config/system/additional.php` or `settings.php`, since the Install Tool only surfaces core feature toggles:
+1. Turn on the feature toggles by hand in `config/system/additional.php`, since the Install Tool only surfaces core feature toggles:
 
     ```php
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['features']['fileSync.deferredLoading'] = true;
@@ -28,12 +28,17 @@ Images on that storage now render with a placeholder, and the real file is swapp
 
 ## Clean up after a database sync
 
-After a database sync from production, `tx_typo3_file_sync_identifier` is empty again while the provisional files still sit on disk. They then count as real and are never replaced. This is the existing behaviour for placeholders, and the remedy belongs in the sync routine:
+A database sync from production empties `tx_typo3_file_sync_identifier` again while the provisional files still sit on disk. They then count as real and are never replaced. This is the existing behaviour for placeholders, and the remedy belongs in the sync routine. The delete command finds files through that identifier, so it has to run before the import:
 
-1. Delete the placeholders and reset the missing-file flags:
+1. Before the import, delete the placeholders:
 
     ```bash
     vendor/bin/typo3 file-sync:delete --identifier=placeholder_image
+    ```
+
+1. After the import, reset the missing-file flags:
+
+    ```bash
     vendor/bin/typo3 file-sync:reset
     ```
 
