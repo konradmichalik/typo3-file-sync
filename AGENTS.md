@@ -19,7 +19,7 @@ TYPO3 extension (`typo3_file_sync`) that synchronizes missing files on demand, e
 - `Resources/` templates, language files, JavaScript and assets
 - `Tests/Unit/` and `Tests/Functional/` PHPUnit tests, mirror `Classes/`
 - `Tests/CGL/` separate Composer project with code style, static analysis and migration tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
-- `docs/` user documentation (CLI commands, configuration, resource handlers, deferred image loading)
+- `docs/` user documentation, indexed by `docs/README.md`
 - `.ddev/` DDEV setup, including a fake remote server and commands to install TYPO3 13 and 14 test instances. Files listed in the add-on manifest are never edited by hand, `config.yaml` and the fake remote server are the project's own
 
 ## Development commands
@@ -80,3 +80,4 @@ CI runs the shared `tests-typo3` workflow on the PHP and TYPO3 versions in `.git
 - The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
 - Single-line messages, no co-author trailers
 - One commit per logical change, open a pull request against `main`
+- A change to behaviour, a setting, a console command or an extension point updates the matching `docs/` chapter in the same pull request. New pages go into an existing chapter, never into a new top-level file

@@ -1,11 +1,11 @@
 # Documentation
 
-Documentation for the TYPO3 extension `typo3_file_sync`.
+Documentation for the TYPO3 extension `typo3_file_sync`. Start with [Usage](usage.md) after the README's Quick start.
 
-| Topic | What's inside |
-|-------|---------------|
-| [Configuration](configuration.md) | Backend UI setup, the full PHP option set, and chaining handlers |
-| [Resource handlers](resource-handlers.md) | The built-in Remote Instance and Placeholder Image handlers, Basic Auth, timeouts, and concurrency |
-| [CLI commands](cli-commands.md) | Fetching missing files in bulk, resetting missing-file flags and deleting synced files |
-| [Deferred image loading](deferred-image-loading.md) | The experimental three-stage pipeline, preview image generation internals, known limitations, and database-sync behavior |
-| [Custom resource handlers](custom-resource-handlers.md) | Implementing `RemoteResourceInterface`, the optional batch-fetch extension point and the generating-handler marker |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](usage.md) | Enabling File Sync for a storage, enabling deferred image loading, cleaning up after a database sync |
+| [Configuration](configuration.md) | `storages`, `deferredStorages`, the two feature toggles, and the options of the Remote Instance and Placeholder Image handlers |
+| [Reference](reference.md) | The console commands `file-sync:fetch`, `file-sync:reset` and `file-sync:delete` |
+| [Extending](extending.md) | Custom resource handlers, batch prefetching and the generating-handler marker |
+| [Background](background.md) | How deferred image loading and preview images work, and their known limitations |
