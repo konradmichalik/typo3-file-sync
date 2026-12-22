@@ -62,6 +62,8 @@ ddev exec vendor/bin/phpunit --filter testMethodName
 
 CI runs the shared `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with `highest` and `lowest` dependencies. The CGL workflow runs on pushes to `main` and Renovate branches and on pull requests, with PHPStan against the locked TYPO3 13.4 and, through `Tests/CGL/phpstan.typo3-14.neon`, against 14.3.
 
+Translation files and keys are checked by `ddev composer lint:translations` (`move-elevator/typo3-translation-validator`, validation errors and missing references fail the run, orphans are only reported). The validator is not in `composer.json`: `.github/workflows/translations.yml` calls the reusable translations workflow, which installs it in CI. Locally add it first with `ddev composer config allow-plugins.move-elevator/composer-translation-validator true` and `ddev composer require --dev move-elevator/typo3-translation-validator`, and restore `composer.json` and `composer.lock` afterwards.
+
 ## Code style and static analysis
 
 - PHP CS Fixer with `konradmichalik/php-cs-fixer-preset`, config in `Tests/CGL/.php-cs-fixer.php`. The fixer generates the license header, run `ddev cgl fix:php`
