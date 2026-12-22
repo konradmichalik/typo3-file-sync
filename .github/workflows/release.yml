@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   ter-publish:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/release-typo3.yml@7989df4c8e982fb563ec892d033826be58bd3d46 # 1.2.1
+    uses: konradmichalik/reusable-github-actions/.github/workflows/release-typo3.yml@394d63f6cb2a12efb5c52be1b8991164573108f9 # 1.4.0
     permissions:
       contents: write
     secrets:
