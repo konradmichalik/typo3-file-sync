@@ -80,6 +80,16 @@ ddev composer test:functional
 ddev composer test:coverage
 ```
 
+## Check translations
+
+CI runs `composer lint:translations` and installs the validator itself. To run it locally, install it temporarily and do not commit the change to `composer.json` and `composer.lock`:
+
+```bash
+ddev composer config allow-plugins.move-elevator/composer-translation-validator true
+ddev composer require --dev move-elevator/typo3-translation-validator
+ddev composer lint:translations
+```
+
 ## TYPO3 Setup
 
 For testing the extension, you need to set up the TYPO3 instances.
